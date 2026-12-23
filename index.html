@@ -115,6 +115,7 @@
     content.innerHTML = `
       ${p.facts ? `<p class="facts">${p.facts.map(f => `<b>${esc(f.label)}:</b> ${esc(f.value)}`).join(" &nbsp;·&nbsp; ")}</p>` : ""}
       ${imgs[0] ? `<a href="${esc(imgs[0].src)}" target="_blank" rel="noopener"><img class="hero-img${imgs[0].small ? " small" : ""}" src="${esc(imgs[0].src)}" alt="${esc(imgs[0].caption)}"></a>` : ""}
+      ${imgs[0] && imgs[0].credit ? `<p class="credit"><a href="${esc(imgs[0].credit.href)}" target="_blank" rel="noopener">${esc(imgs[0].credit.text)}</a>, <a href="${esc(imgs[0].credit.licenseHref)}" target="_blank" rel="noopener">${esc(imgs[0].credit.license)}</a></p>` : ""}
       ${(p.sections || []).map(s => `
         ${s.heading ? `<h3>${esc(s.heading)}</h3>` : ""}
         ${(s.text || []).map(t => `<p>${esc(t)}</p>`).join("")}
