@@ -1,0 +1,127 @@
+// Snowmelt System: main design program
+// Lachlan North, ME 4440 Thermal Systems Design, Fall 2026
+// Written in EES (Engineering Equation Solver), exported as plain text
+
+"Final EES Project File (Part 2)"
+
+"Information from 2-D Conduction Model"
+q_total = 1200880 [Btu/hr]
+A_surf = 10000 [ft^2]
+R_c = 0.532187 [hrft^2F/Btu]
+R_ins = 18.39693 [hrft^2F/Btu]
+loop_length = 400 [ft]
+number_loops = 30 [-]
+q_loop = q_total/number_loops 
+T_surface = 32 [F]
+T_ground = 28 [F]
+g_c = 32.174 [lbm-ft/lbf-s^2]
+
+"Brine Characteristics"
+//T_m_i=135[F]
+T_m = (T_m_i + T_m_o)/2
+T_F=FreezingPt(EG,C=C_b)
+C_b = 25 [%]
+rho_b=density(EG,T=T_m,C=C_b)
+k_b=conductivity(EG,T=T_m,C=C_b)   
+Pr_b=prandtl(EG,T=T_m,C=C_b)
+nu_b=kinematicviscosity(EG,T=T_m,C=C_b)
+//velocity_b_s = 5.5 [ft/s]
+velocity_b = velocity_b_s*convert(ft/s, ft/hr)
+cp_b=cp(EG,T=T_m,C=C_b)
+
+"Pex Calculation"
+PEX_ID = 0.485/12 [ft]  "1/2 in PEX"
+Area_PEX = (pi*(PEX_ID)^2)/4
+e_PEX = 0 [ft]
+PEX_OD = 0.625/12 [ft]
+k_t = 0.24 [Btu/hrftF]
+
+"Mass Flow Rate"
+m_loop = rho_b*velocity_b*Area_PEX 
+
+"Calculating H"
+Re_b = (velocity_b*PEX_ID)/nu_b
+R_r = e_PEX/PEX_ID 
+f_b=MoodyChart (Re_b,R_r)
+Nusselt_d = ((f_b/8)*(Re_b-1000)*Pr_b)/(1+12.7*(f_b/8)^(1/2)*(Pr_b^(2/3)-1))
+Nusselt_d = (h_b*PEX_ID)/k_b
+
+"Overall Heat Transfer Coefficient"
+U_b = ((1/(pi*h_b*PEX_ID))+(ln(PEX_OD/PEX_ID)/(2*pi*k_t)))^(-1)
+
+"Heat Loss and Temperature Drop in One Loop"
+(T_pipe - T_m_o)/(T_pipe - T_m_i) = exp(-U_b*loop_length/(m_loop*cp_b))
+q_loop = m_loop*cp_b*(T_m_i - T_m_o)
+q_total = (T_pipe - T_surface) *(A_surf/R_c) + (T_pipe - T_ground)*(A_surf/R_ins)
+DELTAT_loop = T_m_i - T_m_o
+
+"Pressure Drop Calculation for One Loop"
+N_bends = 3 [-]      "number of bends per loop"
+K_bend = 2*k_90deg_bend(10/12,PEX_ID,e_PEX)
+DELTAP_0 = ((f_b*(loop_length/PEX_ID)*(velocity_b_s^2/2)) + ((K_bend*N_bends*velocity_b_s^2)/2))*(rho_b/g_c)
+DELTAP_loop = DELTAP_0*convert(lbf/ft^2, psi)
+h_L_loop = DELTAP_0*g_c/(rho_b*g#)
+m_total = m_loop*number_loops
+V_dot_total = m_total/rho_b*convert(ft^3/hr, gpm)
+
+"Pressure Drop For the System (2-1/2 in PVC)"
+D_pvc = 0.2058 [ft]                 
+A_pvc = pi*D_pvc^2/4
+R_r_pvc = 0 [-]
+velocity_pvc = V_dot_total*convert(gpm, ft^3/s)/A_pvc
+Re_pvc = velocity_pvc*convert(ft/s, ft/hr)*D_pvc/nu_b
+f_pvc = moodychart(Re_pvc, R_r_pvc)
+K_elbow = k_90deg_bend(D_pvc, D_pvc, 0 [ft])    
+K_branch = k_tee_branched(R_r_pvc)
+K_run = k_tee_straight(R_r_pvc)
+L_12 = 500 [ft]
+L_header = 100 [ft]
+L_34 = 600 [ft]
+DELTAP_12 = (f_pvc*(L_12 + L_header)/D_pvc + (number_loops - 1)*K_run + 2*K_branch)*rho_b*velocity_pvc^2/(2*g_c)*convert(lbf/ft^2, psi)
+DELTAP_34 = (f_pvc*L_34/D_pvc + 2*K_elbow)*rho_b*velocity_pvc^2/(2*g_c)*convert(lbf/ft^2, psi)
+DELTAP_HX = 1 [psi]
+DELTAP_51 = 0 [psi]
+DELTAP_sys = DELTAP_12 + DELTAP_loop + DELTAP_34 + DELTAP_HX + DELTAP_51
+H_sys = DELTAP_sys*convert(psi, lbf/ft^2)*g_c/(rho_b*g#)
+
+"Pump Selection - Grundfos CR15-2"
+DELTAP_Pump = (-0.0047*(V_dot_total)^2)+(0.0998*V_dot_total)+131.53
+DELTAP_Pump = H_sys
+W_fluid = DELTAP_Pump*rho_b*g#/g_c*V_dot_total*convert(gpm, ft^3/s)*convert(ft-lbf/s, hp)
+eta_pump = 0.616       
+W_mech = W_fluid/eta_pump    
+
+"Heat Exchanger - McMaster 3222K59"
+UA_hx = 25850 [Btu/hr-F]        
+m_hot = 50810 [lbm/hr]            
+pct_hot=0.91
+T_H_in = 180 [F]
+C_h = pct_hot*m_hot*specheat(Water, T=T_H_in, P=14.7 [psia])
+C_c = m_total*cp_b
+C_min = min(C_h, C_c)
+C_max = max(C_h, C_c)
+NTU_hx = UA_hx/C_min
+eps_hx = HX('shell&tube_1', NTU_hx, C_min, C_max, 'epsilon')
+//q_total = eps_hx*C_min*(T_H_in - T_m_o)
+
+"Expansion Tank Sizing - determined 48075T63 model was most suitable (30 gal capacity)"
+L_PEX_total = loop_length*number_loops
+V_PEX = Area_PEX*L_PEX_total                
+L_PVC_total = 1300 [ft]                      
+V_PVC = A_pvc*L_PVC_total                                      
+V_fluid = V_PEX + V_PVC 
+V_fluid_gal = V_fluid*convert(ft^3, gal)
+T_min = 18 [F]                             
+T_max = 140 [F]                            
+v_1 = 1/density(EG, T=T_min, C=C_b)          "[ft^3/lbm]"
+v_2 = 1/density(EG, T=T_max, C=C_b)          "[ft^3/lbm]"
+P_1 = 14.7 [psia]                            
+P_2 = 29.7 [psia]                            
+V_tank = V_fluid*(v_2/v_1 - 1)/(1 - P_1/P_2)
+V_tank_gal = V_tank*convert(ft^3, gal)
+
+"Correction Factor"
+q_total = C_h*(T_H_in - T_H_out)
+P_hx = (T_H_out - T_H_in)/(T_m_o - T_H_in)
+R_hx = (T_m_o - T_m_i)/(T_H_out - T_H_in)
+F_hx = LMTD_CF('shell&tube_1', P_hx, R_hx)

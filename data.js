@@ -19,6 +19,7 @@
      images    { src, caption, photo: true for photos, small: true for logos }; the first one is shown large
      video     optional { src, caption }
      downloads optional { label, href }
+     downloadNote optional sentence for the PDF version when the files are not drawings
      (category and lede aren't currently shown on the site)
    ===================================================================== */
 
@@ -98,6 +99,48 @@ const PROJECTS = [
       { label: "Gear calculator (PDF)", href: "files/atv-gear-calculator.pdf" },
       { label: "Shaft 1 drawing (PDF)", href: "files/atv-shaft-1-drawing.pdf" },
       { label: "Shaft 2 drawing (PDF)", href: "files/atv-shaft-2-drawing.pdf" }
+    ]
+  },
+
+  {
+    id: "snowmelt-system",
+    title: "Snowmelt System for a Hospital Helipad",
+    category: "Thermal systems",
+    year: "Fall 2026",
+    summary: "Designed a 1.2 million Btu/hr heated slab to keep a Lake Tahoe hospital's helicopter pad clear of snow, from the heat transfer to the 15-year cost.",
+    cover: "images/snowmelt-slab-thumb.png",
+    facts: [
+      { label: "Course", value: "ME 4440 Thermal Systems Design" },
+      { label: "Type", value: "Individual" },
+      { label: "Tools", value: "EES, Excel, RSMeans cost data" }
+    ],
+    sections: [
+      { heading: "Overview",
+        text: ["The assignment was to design a snowmelt system for a new 100 ft by 100 ft helicopter pad at a hospital in Lake Tahoe. Heated glycol and water runs through tubing buried in the concrete, and the slab has to stay at 32°F while melting 0.2 inches of snow an hour. I took it from the heat transfer inside the slab through the piping, pump, heat exchanger, and a full life-cycle cost."] },
+      { heading: "Heat Transfer in the Slab",
+        text: ["I started from a 2-D finite difference model in Excel that my professor provided for 10-inch tube spacing, then extended it to compare 1, 2, and 3 inches of insulation under the slab. I chose the 10-inch spacing based on how tightly 1/2-inch PEX tubing can bend. For each case, I adjusted the tube temperature until the surface delivered the 1,164,000 Btu/hr it needed, which landed at 94°F with 2 inches of insulation. Including the heat lost to the ground, the system has to supply about 1.2 million Btu/hr.",
+               "The insulation options came out closer than I expected, with only about $6,000 between the best and worst over 15 years. Two inches was the cheapest overall, since a third inch cost more to install than it saved in natural gas."] },
+      { heading: "Loops & Piping",
+        text: ["I wrote the main design program in EES, where the heat transfer, pressure drop, and pump equations all solve together. Comparing 20, 30, and 60 loops at different inlet temperatures showed that the flow barely changes with the number of loops, but the head climbs from about 55 ft with 60 short loops to 255 ft with 20 long ones. I settled on 30 loops of 400 ft each, since that kept the head reasonable without doubling the number of fittings. The fluid enters at 134.7°F, just under the 140°F limit for the PVC supply pipe."] },
+      { heading: "Pump & Heat Exchanger",
+        text: ["I fit an equation to the Grundfos CR 15-2 pump curve and put it into EES to find the operating point, 71.8 gpm at 114 ft and 70% efficiency. I then ran the same conditions through the Grundfos and Taco selection tools, and it was the most efficient of the four pumps I compared. For the heat exchanger, I wrote a separate EES calculator that finds the overall conductance of a shell-and-tube unit from the manufacturer's ratings, then fed that into the main program to confirm it could carry the load. I also sized the expansion tank, which came out to 23 gallons, so I selected a 30-gallon model."] },
+      { heading: "Cost",
+        text: ["Using RSMeans data adjusted for Lake Tahoe, the system costs $126,821 to build and $46,331 a year to run, for a 15-year present worth of $576,799. To test the design, I priced an alternative with 1 inch of insulation and smaller PVC pipe. It saved about $16,000 up front, but it needed a larger pump and heat exchanger and used more energy, so it ended up costing about $17,000 more over its life."] },
+      { heading: "What I Learned",
+        text: ["The pump and heat exchanger were the hardest part, since the operating point shifts every time you change something else in the system. Working through the alternative design meant going back and selecting both of them again. It also showed me that the cheapest system to build isn't the cheapest to own, because natural gas makes up almost all of the yearly cost. If I did it again, I'd compare different PEX tubing sizes to see how they affect the capital cost."] }
+    ],
+    images: [
+      { src: "images/snowmelt-slab-temperature.png", caption: "Temperature through the slab from the finite difference model, with the tubes 10 inches apart" },
+      { src: "images/snowmelt-layout.png", caption: "Simplified system layout: pump, heat exchanger, expansion tank, and tubing loops" },
+      { src: "images/snowmelt-heat-flux.png", caption: "Heat flux along the surface, peaking directly above the tube at 5 inches" },
+      { src: "images/snowmelt-pump-curve.png", caption: "Grundfos CR 15-2 pump curve and the equation I fit for EES" },
+      { src: "images/snowmelt-cost-comparison.png", caption: "Life-cycle cost of the final design compared to the alternative" }
+    ],
+    downloadNote: "The full design paper and EES code are available on the website.",
+    downloads: [
+      { label: "Design paper (PDF)", href: "files/snowmelt-design-paper.pdf" },
+      { label: "Main design code (EES)", href: "files/snowmelt-main-design-ees.txt" },
+      { label: "Heat exchanger calculator (EES)", href: "files/snowmelt-heat-exchanger-ees.txt" }
     ]
   },
 
@@ -267,8 +310,8 @@ const EDUCATION = {
     { name: "Study Abroad: Universidad Rey Juan Carlos, Madrid, Spain", date: "Fall 2025" }
   ],
   honors: "GPA 3.672 · Dean's List (8) and President's List",
-  completed: ["Statics", "Dynamics", "Mechanics of Materials", "Materials Engineering", "Thermodynamics", "Heat Transfer", "Fluid Mechanics", "Subtractive Manufacturing", "Materials Joining (Welding)", "Casting"],
-  inProgress: ["Vibrations and System Modeling", "Mechanical Controls and Implementation", "Energy Conversion", "Senior Design Project"],
+  completed: ["Statics", "Dynamics", "Mechanics of Materials", "Materials Engineering", "Thermodynamics", "Heat Transfer", "Fluid Mechanics", "Subtractive Manufacturing", "Materials Joining (Welding)", "Casting", "Thermal Systems Design", "Energy Conversion", "Vibrations and System Modeling"],
+  inProgress: ["Mechanical Controls and Implementation", "Senior Design Project"],
   software: ["SOLIDWORKS", "SOLIDWORKS Simulation", "Autodesk Fusion", "Mastercam", "GD&T", "MATLAB", "Python", "Microsoft Office"]
 };
 

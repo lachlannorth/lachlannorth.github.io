@@ -1,0 +1,45 @@
+// Snowmelt System: heat exchanger UA calculator
+// Lachlan North, ME 4440 Thermal Systems Design, Fall 2026
+// Written in EES (Engineering Equation Solver), exported as plain text
+
+"Heat Exchanger UA & F Calculation for McMaster 3222K59"
+P = 14.7 [lbf/in^2]
+
+"Hot Fluid - Tube"
+T_h_i = 180 [F]
+//T_m_h = T_h_i
+T_m_h = 0.5*(T_h_i + T_h_o)
+rho_h = density(Water, T=T_m_h, P=P)
+cp_h = specheat(Water, T=T_m_h, P=P)
+Q_hot = 104 [gpm]                                "tube-side flow capacity"
+m_hot = rho_h*Q_hot*convert(gpm, ft^3/hr)        "[lbm/hr]"
+C_h = m_hot*cp_h
+
+"Cold Fluid - Shell"
+T_c_i = 85 [F]
+//T_m_c = T_c_i
+T_m_c = 0.5*(T_c_i + T_c_o)
+rho_c = density(Water, T=T_m_c, P=P)
+cp_c = specheat(Water, T=T_m_c, P=P)
+Q_cold = 103 [gpm]                               "shell-side flow capacity"
+m_cold = rho_c*Q_cold*convert(gpm, ft^3/hr)      "[lbm/hr]"
+C_c = m_cold*cp_c
+
+"Catalog capacity"
+q_nom = 1585000 [Btu/hr]
+
+"1st Law on Cold Fluid"
+T_c_o = T_c_i + q_nom/(m_cold*cp_c)
+
+"1st Law on Hot Fluid"
+T_h_o = T_h_i - q_nom/(m_hot*cp_h)
+
+"NTU Method"
+C_max = max(C_c, C_h)
+C_min = min(C_c, C_h)
+q_max = C_min*(T_h_i - T_c_i)
+epsilon = q_nom/q_max
+NTU = HX('shell&tube_1', epsilon, C_min, C_max, 'NTU')
+
+"UA"
+UA = NTU*C_min
