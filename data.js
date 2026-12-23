@@ -18,7 +18,7 @@
      sections  { heading, text: [paragraphs], list: [bullet points] }
      images    { src, caption, photo: true for photos, small: true for logos }; the first one is shown large
      video     optional { src, caption }
-     downloads optional { label, href }
+     downloads optional { label, href, main: true for the paper }, shown at the top of the pop-up
      downloadNote optional sentence for the PDF version when the files are not drawings
      (category and lede aren't currently shown on the site)
    ===================================================================== */
@@ -95,7 +95,9 @@ const PROJECTS = [
       { src: "images/atv-shaft1.png", caption: "Shaft 1 detail drawing" },
       { src: "images/atv-shaft2.png", caption: "Shaft 2 detail drawing" }
     ],
+    downloadNote: "The final report, gear calculator, and full-resolution drawings are available on the website.",
     downloads: [
+      { label: "Final report (PDF)", href: "files/atv-final-report.pdf", main: true },
       { label: "Gear calculator (PDF)", href: "files/atv-gear-calculator.pdf" },
       { label: "Shaft 1 drawing (PDF)", href: "files/atv-shaft-1-drawing.pdf" },
       { label: "Shaft 2 drawing (PDF)", href: "files/atv-shaft-2-drawing.pdf" }
@@ -139,7 +141,7 @@ const PROJECTS = [
     ],
     downloadNote: "The full design paper and EES code are available on the website.",
     downloads: [
-      { label: "Design paper (PDF)", href: "files/snowmelt-design-paper.pdf" },
+      { label: "Design paper (PDF)", href: "files/snowmelt-design-paper.pdf", main: true },
       { label: "Main design code (EES)", href: "files/snowmelt-main-design-ees.txt" },
       { label: "Heat exchanger calculator (EES)", href: "files/snowmelt-heat-exchanger-ees.txt" }
     ]
@@ -171,6 +173,8 @@ const PROJECTS = [
       { heading: "What I Learned",
         text: ["An analysis is only as good as how closely it matches what actually gets built. Removing one truss during the build moved the weak point somewhere neither analysis had looked, which made me much more careful about keeping the model and the build in sync. If we built it again, I'd plan the joints and manufacturing details before running the FEA, move the seat forward relative to the handlebars, and use locking swivel wheels to control how much the scooter drifts."] }
     ],
+    downloadNote: "The full final report is available on the website.",
+    downloads: [ { label: "Final report (PDF)", href: "files/scooter-final-report.pdf", main: true } ],
     images: [
       { src: "images/scooter-build.jpg", caption: "Completed prototype", photo: true },
       { src: "images/scooter-fea.png", caption: "FEA: axial and bending stress under combined load" },
