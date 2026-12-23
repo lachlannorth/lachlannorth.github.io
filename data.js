@@ -108,7 +108,8 @@ const PROJECTS = [
     category: "Thermal systems",
     year: "Fall 2026",
     summary: "Designed a 1.2 million Btu/hr heated slab to keep a Lake Tahoe hospital's helicopter pad clear of snow, from the heat transfer to the 15-year cost.",
-    cover: "images/snowmelt-slab-thumb.png",
+    cover: "images/snowmelt-layout.png",
+    coverFit: "contain",
     facts: [
       { label: "Course", value: "ME 4440 Thermal Systems Design" },
       { label: "Type", value: "Individual" },
@@ -130,8 +131,7 @@ const PROJECTS = [
         text: ["The pump and heat exchanger were the hardest part, since the operating point shifts every time you change something else in the system. Working through the alternative design meant going back and selecting both of them again. It also showed me that the cheapest system to build isn't the cheapest to own, because natural gas makes up almost all of the yearly cost. If I did it again, I'd compare different PEX tubing sizes to see how they affect the capital cost."] }
     ],
     images: [
-      { src: "images/snowmelt-slab-temperature.png", caption: "Temperature through the slab from the finite difference model, with the tubes 10 inches apart" },
-      { src: "images/snowmelt-layout.png", caption: "Simplified system layout: pump, heat exchanger, expansion tank, and tubing loops" },
+      { src: "images/snowmelt-layout.png", caption: "My system layout: pump, heat exchanger, expansion tank, and tubing loops" },
       { src: "images/snowmelt-heat-flux.png", caption: "Heat flux along the surface, peaking directly above the tube at 5 inches" },
       { src: "images/snowmelt-pump-curve.png", caption: "Grundfos CR 15-2 pump curve and the equation I fit for EES" },
       { src: "images/snowmelt-cost-comparison.png", caption: "Life-cycle cost of the final design compared to the alternative" }
